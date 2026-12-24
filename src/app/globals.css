@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  --bp-crimson: #b91c2e;
+  --bp-crimson-dark: #8f1322;
+  --bp-wood: #542811;
+  --bp-wood-light: #783a19;
+  --bp-paw-coral: #e0533c;
+  --bp-cream: #faf5ee;
+}
+
+body {
+  background-color: var(--bp-cream);
+  color: #291811;
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-bricolage), sans-serif;
+  letter-spacing: -0.025em;
+}
+
+/* Logo del cartel de madera con personalidad redondeada/artesanal */
+.bp-sign-logo {
+  font-family: var(--font-fredoka), sans-serif;
+}
+
+/* Detalle sutil que simula las maderas del cartel de Buena Pata */
+.bp-wood-banner {
+  background: linear-gradient(
+    180deg,
+    #5a2b13 0%,
+    #4b230f 48%,
+    #3d1b0a 50%,
+    #522610 100%
+  );
+}
+
+/* Toldo rojo característico de Buena Pata */
+.bp-crimson-awning {
+  background: linear-gradient(135deg, #c81e32 0%, #a31526 100%);
+}

@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Tabla de Categorías (Alimento Perros, Alimento Gatos, Accesorios, Farmacia)
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+}
+
+// 2. Tabla de Proveedores
+model Supplier {
+  id        Int             @id @default(autoincrement())
+  name      String
+  phone     String?
+  email     String?
+  notes     String?
+  products  Product[]
+  movements StockMovement[]
+  createdAt DateTime        @default(now())
+}
+
+// 3. Tabla de Productos (El stock real se controla únicamente por Bolsas / Unidades)
+model Product {
+  id           Int    @id @default(autoincrement())
+  sku          String @unique // Código de barras o interno (Ej: RC-AD-15KG)
+  name         String         // Ej: "Royal Canin Mini Adulto x 15kg"
+  costPrice    Float  @default(0) // Costo por bolsa / unidad
+  salePrice    Float  @default(0) // Precio de venta por bolsa / unidad
+  currentStock Int    @default(0) // Stock en Bolsas / Unidades enteras
+  minStock     Int    @default(2) // Alerta de stock mínimo (en bolsas/unidades)
+
+  // Configuración para alimentos que también se abren y se venden sueltos por peso (KG)
+  allowLooseSale  Boolean @default(false) // ¿Se vende suelto por peso?
+  bagWeightKg     Float?                  // Peso que trae la bolsa (ej: 15, 20, 21 kg)
+  loosePricePerKg Float?                  // Precio de venta por 1 KG suelto (ej: $6500/kg)
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  supplierId Int?
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+
+  movements StockMovement[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+}
+
+// 4. Tabla Kardex / Movimientos y Ventas
+// Incluye unitPrice, totalAmount ($) y paymentMethod para facilitar el cierre de caja y facturación externa (ARCA/AFIP).
+model StockMovement {
+  id            Int      @id @default(autoincrement())
+  type          String   // "ENTRADA", "SALIDA_UNIDAD", "APERTURA_BOLSA", "VENTA_SUELTO"
+  quantity      Float    // Ej: +6 (bolsas), -1 (bolsa), o 0.5 / 1.5 (kg vendidos sueltos)
+  unit          String   @default("BOLSA/UNID") // "BOLSA/UNID" o "KG"
+  affectsStock  Boolean  @default(true) // true = modifica currentStock de bolsas; false = venta en KG de bolsa abierta
+  unitPrice     Float?   // Precio unitario o por KG al momento de la operación
+  totalAmount   Float?   // Importe total de la operación en $ (cantidad * unitPrice)
+  paymentMethod String?  // "EFECTIVO", "TRANSFERENCIA", "TARJETA" (solo en ventas)
+  reason        String   // Detalle del movimiento
+  createdAt     DateTime @default(now())
+
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  supplierId Int?
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+}
